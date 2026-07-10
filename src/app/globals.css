@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tema por defecto. Cada boliche sobreescribe estas variables en runtime desde
+   el layout de [venueSlug] con los valores de venues.theme — ningún color de
+   un boliche puntual se hardcodea acá. */
+:root {
+  --venue-primary: #7c3aed;
+  --venue-secondary: #1e1b4b;
+  --venue-accent: #f472b6;
+}
+
+body {
+  min-height: 100vh;
+}

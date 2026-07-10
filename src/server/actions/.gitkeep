@@ -1,0 +1,2 @@
+# Server Actions: orquestan (validan con zod, delegan a services/repositories),
+# no contienen lógica de negocio. Devuelven ActionResult, no lanzan.
