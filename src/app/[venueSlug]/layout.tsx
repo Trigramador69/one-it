@@ -1,12 +1,12 @@
+import { notFound } from 'next/navigation';
 import type { CSSProperties } from 'react';
+import { venuesRepository } from '@/server/repositories/venues.repository';
 
-// Layout de un boliche. Resuelve el slug -> venue y aplica el tema del boliche
-// como variables CSS sobre un wrapper. TODO (paso 2): reemplazar el tema por
-// defecto por una lectura real de `venues` vía el repository, y un notFound()
-// si el slug no existe o el boliche está inactivo. El scaffold mantiene el
-// patrón (data-driven, nada hardcodeado por boliche) con valores placeholder.
+// Layout de un boliche. Resuelve el slug -> venue real y aplica su tema como
+// variables CSS. Si el slug no existe o el boliche está inactivo -> notFound().
+// Nada boliche-específico se hardcodea: el tema sale de venues.theme.
 
-const PLACEHOLDER_THEME = {
+const FALLBACK_THEME = {
   primaryColor: '#7c3aed',
   secondaryColor: '#1e1b4b',
   accentColor: '#f472b6',
@@ -20,9 +20,13 @@ export default async function VenueLayout({
   params: Promise<{ venueSlug: string }>;
 }) {
   const { venueSlug } = await params;
-  void venueSlug; // se usará para resolver el venue real en el paso 2
+  const venue = await venuesRepository.findActiveBySlug(venueSlug);
 
-  const theme = PLACEHOLDER_THEME;
+  if (!venue) {
+    notFound();
+  }
+
+  const theme = venue.theme ?? FALLBACK_THEME;
   const style = {
     '--venue-primary': theme.primaryColor,
     '--venue-secondary': theme.secondaryColor,
