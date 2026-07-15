@@ -1,10 +1,12 @@
-import { notFound } from 'next/navigation';
 import type { CSSProperties } from 'react';
-import { venuesRepository } from '@/server/repositories/venues.repository';
+import { loadVenue } from './get-venue';
 
 // Layout de un boliche. Resuelve el slug -> venue real y aplica su tema como
-// variables CSS. Si el slug no existe o el boliche está inactivo -> notFound().
-// Nada boliche-específico se hardcodea: el tema sale de venues.theme.
+// variables CSS. La guardia de existencia (notFound) vive en la page, no acá:
+// un notFound() lanzado desde un layout no lo captura el not-found.tsx del
+// mismo segmento, sube al 404 global. Si todavía no hay venue, el layout usa el
+// tema por defecto y deja que la page renderice el not-found. Nada
+// boliche-específico se hardcodea: el tema sale de venues.theme.
 
 const FALLBACK_THEME = {
   primaryColor: '#7c3aed',
@@ -20,13 +22,9 @@ export default async function VenueLayout({
   params: Promise<{ venueSlug: string }>;
 }) {
   const { venueSlug } = await params;
-  const venue = await venuesRepository.findActiveBySlug(venueSlug);
+  const venue = await loadVenue(venueSlug);
 
-  if (!venue) {
-    notFound();
-  }
-
-  const theme = venue.theme ?? FALLBACK_THEME;
+  const theme = venue?.theme ?? FALLBACK_THEME;
   const style = {
     '--venue-primary': theme.primaryColor,
     '--venue-secondary': theme.secondaryColor,
