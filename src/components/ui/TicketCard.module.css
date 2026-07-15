@@ -1,0 +1,34 @@
+/* Signature element: a torn physical ticket stub (see docs/guia-diseno).
+   Only the parts Tailwind can't express cleanly live here — the gradient
+   artwork and the perforation with its punched-out notches. */
+
+.image {
+  background: linear-gradient(135deg, #4a1027, var(--brand-surface-2));
+}
+
+.perforation {
+  position: relative;
+  height: 0;
+  border-top: 2px dashed var(--brand-line);
+}
+
+/* The two half-circles punched into the card sides, filled with the page
+   background so they read as holes in the stub. */
+.perforation::before,
+.perforation::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  background: var(--brand-ink);
+  border-radius: 50%;
+}
+
+.perforation::before {
+  left: -8px;
+}
+
+.perforation::after {
+  right: -8px;
+}
