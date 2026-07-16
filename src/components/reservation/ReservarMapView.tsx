@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { VenueMap } from '@/components/venue/VenueMap';
 import { LoungeDetailCard } from './LoungeDetailCard';
 import type { ReservableTable } from './types';
@@ -10,6 +11,7 @@ export interface ReservarMapViewProps {
   mapImageUrl: string | null;
   eventName: string | null;
   eventDateIso: string | null;
+  eventId: string | null;
   tables: ReservableTable[];
 }
 
@@ -27,8 +29,10 @@ export function ReservarMapView({
   mapImageUrl,
   eventName,
   eventDateIso,
+  eventId,
   tables,
 }: ReservarMapViewProps) {
+  const router = useRouter();
   const [selectedTableId, setSelectedTableId] = useState<string | null>(null);
   const selectedTable = tables.find((table) => table.id === selectedTableId) ?? null;
 
@@ -87,7 +91,12 @@ export function ReservarMapView({
 
       <aside className="w-full shrink-0 lg:sticky lg:top-8 lg:w-72 lg:self-start">
         {selectedTable ? (
-          <LoungeDetailCard table={selectedTable} />
+          <LoungeDetailCard
+            key={selectedTable.id}
+            table={selectedTable}
+            eventId={eventId}
+            onReserved={() => router.refresh()}
+          />
         ) : (
           <div className="flex h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-brand-line text-center lg:h-full">
             <div className="flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-brand-line">

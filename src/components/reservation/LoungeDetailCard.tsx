@@ -1,11 +1,18 @@
+'use client';
+
+import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils/cn';
+import { createReservationAction } from '@/server/actions/reservation.action';
+import { HOLD_DURATION_MINUTES } from '@/lib/config';
 import styles from './LoungeDetailCard.module.css';
 import type { ReservableTable } from './types';
 
 export interface LoungeDetailCardProps {
   table: ReservableTable;
-  onReserve?: () => void;
+  eventId: string | null;
+  /** Se llama tras un hold exitoso, para que el padre refresque la disponibilidad. */
+  onReserved?: () => void;
 }
 
 const STATUS_LABEL: Record<ReservableTable['status'], string> = {
@@ -20,11 +27,37 @@ const STATUS_TEXT_COLOR: Record<ReservableTable['status'], string> = {
   confirmed: 'text-brand-muted',
 };
 
-// Panel de detalle al elegir una mesa libre (sidebar de /reservar). El
-// checkout real (hold + pago) llega en la Fase 4/5 del roadmap — acá solo se
-// muestra la info y un CTA deshabilitado si la mesa no está libre.
-export function LoungeDetailCard({ table, onReserve }: LoungeDetailCardProps) {
-  const isReservable = table.status === 'free';
+// Panel de detalle al elegir una mesa libre (sidebar de /reservar). Crea el
+// hold (Fase 4, flows.md) vía Server Action; el pago en sí es Fase 5.
+export function LoungeDetailCard({ table, eventId, onReserved }: LoungeDetailCardProps) {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [reserved, setReserved] = useState(false);
+
+  const isReservable = table.status === 'free' && !reserved;
+
+  async function handleReserve() {
+    if (!eventId) {
+      setError('No hay ningún evento programado todavía.');
+      return;
+    }
+    setPending(true);
+    setError(null);
+
+    const result = await createReservationAction({
+      eventId,
+      tableId: table.id,
+      guestCount: table.capacity,
+    });
+
+    setPending(false);
+    if (!result.success) {
+      setError(result.error);
+      return;
+    }
+    setReserved(true);
+    onReserved?.();
+  }
 
   const rows = [
     { term: 'Precio', value: `Bs ${table.basePrice}`, className: 'text-brand-amber' },
@@ -66,11 +99,26 @@ export function LoungeDetailCard({ table, onReserve }: LoungeDetailCardProps) {
         <div className="flex-1" />
 
         <div className="py-5">
-          <p className="mb-3 font-mono text-xs leading-relaxed text-brand-line">
-            El pago se habilita en un paso posterior del roadmap.
-          </p>
-          <Button type="button" variant="venue" disabled={!isReservable} onClick={onReserve} className="w-full">
-            Reservar mesa
+          {error ? <p className="mb-3 font-mono text-xs text-brand-magenta">{error}</p> : null}
+          {reserved ? (
+            <p className="mb-3 font-mono text-xs leading-relaxed text-green-500">
+              ¡Reservada! Tenés {HOLD_DURATION_MINUTES} minutos para pagar (el pago se habilita
+              en un paso posterior del roadmap).
+            </p>
+          ) : (
+            <p className="mb-3 font-mono text-xs leading-relaxed text-brand-line">
+              El hold dura {HOLD_DURATION_MINUTES} minutos. El pago se habilita en un paso
+              posterior del roadmap.
+            </p>
+          )}
+          <Button
+            type="button"
+            variant="venue"
+            disabled={!isReservable || pending}
+            onClick={handleReserve}
+            className="w-full"
+          >
+            {reserved ? 'Reservada' : pending ? 'Reservando…' : 'Reservar mesa'}
           </Button>
         </div>
       </div>

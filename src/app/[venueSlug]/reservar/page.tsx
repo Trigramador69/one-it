@@ -49,6 +49,7 @@ export default async function ReservarPage({
       mapImageUrl={venue.mapImageUrl}
       eventName={event?.name ?? null}
       eventDateIso={event ? event.eventDate.toISOString() : null}
+      eventId={event?.id ?? null}
       tables={tables}
     />
   );
