@@ -179,48 +179,59 @@ export function TableMapEditor({
 
       <div className="grid gap-5 lg:grid-cols-[1fr_260px]">
         <div
-          ref={containerRef}
-          onClick={onMapClick}
-          className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-brand-line bg-brand-surface-2"
-          style={
-            mapImageUrl
-              ? { backgroundImage: `url(${mapImageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-              : undefined
-          }
+          className={cn(
+            'relative w-full overflow-hidden rounded-xl border border-brand-line bg-brand-surface-2',
+            // Sin croquis: el lienzo no tiene una forma real que respetar, así
+            // que se agranda para que 90+ mesas no queden amontonadas, con
+            // scroll propio en vez de estirar la página (mismo criterio que
+            // VenueMap cuando el venue todavía no subió su foto).
+            mapImageUrl ? 'aspect-[16/10]' : 'max-h-[70vh] overflow-y-auto',
+          )}
         >
-          {!mapImageUrl ? (
-            <span className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-xs uppercase tracking-wider text-brand-muted">
-              Sin croquis cargado
-            </span>
-          ) : null}
+          <div
+            ref={containerRef}
+            onClick={onMapClick}
+            className={cn('relative w-full', !mapImageUrl && 'min-h-[1400px]')}
+            style={
+              mapImageUrl
+                ? { backgroundImage: `url(${mapImageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                : undefined
+            }
+          >
+            {!mapImageUrl ? (
+              <span className="pointer-events-none absolute inset-x-0 top-6 text-center font-mono text-xs uppercase tracking-wider text-brand-muted">
+                Sin croquis cargado
+              </span>
+            ) : null}
 
-          {tables.map((table) => {
-            const isSelected = table.id === selectedId;
-            return (
-              <button
-                key={table.id}
-                type="button"
-                onClick={(event) => event.stopPropagation()}
-                onPointerDown={(event) => onHotspotPointerDown(event, table.id)}
-                onPointerMove={onHotspotPointerMove}
-                onPointerUp={(event) => onHotspotPointerUp(event, table.id)}
-                style={{ left: `${table.posX}%`, top: `${table.posY}%` }}
-                className={cn(
-                  'absolute -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none transition-transform active:cursor-grabbing',
-                  isSelected && 'scale-110 drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]',
-                  !table.isActive && 'opacity-40',
-                )}
-                title={table.label}
-              >
-                <LoungeIcon
-                  size={iconSizeForCapacity(table.capacity)}
-                  label={table.label}
-                  fillColor={sectorColor(table.sectorId)}
-                  labelClassName="fill-brand-ink"
-                />
-              </button>
-            );
-          })}
+            {tables.map((table) => {
+              const isSelected = table.id === selectedId;
+              return (
+                <button
+                  key={table.id}
+                  type="button"
+                  onClick={(event) => event.stopPropagation()}
+                  onPointerDown={(event) => onHotspotPointerDown(event, table.id)}
+                  onPointerMove={onHotspotPointerMove}
+                  onPointerUp={(event) => onHotspotPointerUp(event, table.id)}
+                  style={{ left: `${table.posX}%`, top: `${table.posY}%` }}
+                  className={cn(
+                    'absolute -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none transition-transform active:cursor-grabbing',
+                    isSelected && 'scale-110 drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]',
+                    !table.isActive && 'opacity-40',
+                  )}
+                  title={table.label}
+                >
+                  <LoungeIcon
+                    size={iconSizeForCapacity(table.capacity)}
+                    label={table.label}
+                    fillColor={sectorColor(table.sectorId)}
+                    labelClassName="fill-brand-ink"
+                  />
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {selectedTable ? (
