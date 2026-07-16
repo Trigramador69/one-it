@@ -1,0 +1,31 @@
+/* Cabecera + separador estilo "ticket" (ver docs/guia-diseno), misma técnica
+   que TicketCard: degradé y muescas que Tailwind no expresa limpio. */
+.band {
+  height: 4.5rem;
+  background: linear-gradient(135deg, #4a1027, var(--brand-surface-2));
+}
+
+.perforation {
+  position: relative;
+  height: 0;
+  border-top: 2px dashed var(--brand-line);
+}
+
+.perforation::before,
+.perforation::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  background: var(--brand-surface);
+  border-radius: 50%;
+}
+
+.perforation::before {
+  left: -8px;
+}
+
+.perforation::after {
+  right: -8px;
+}

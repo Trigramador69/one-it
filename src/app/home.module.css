@@ -1,0 +1,25 @@
+/* Landing hero backdrop (see docs/guia-diseno): stage-light radial glows over
+   the ink base, plus a faint vertical grid. Kept in CSS because layered
+   gradients and the overlay pseudo-element don't map cleanly to Tailwind. */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 20% -10%, rgba(255, 46, 99, 0.25), transparent 55%),
+    radial-gradient(ellipse at 90% 10%, rgba(255, 198, 92, 0.12), transparent 45%),
+    var(--brand-ink);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 39px,
+    rgba(255, 255, 255, 0.03) 40px
+  );
+}

@@ -1,0 +1,8 @@
+/* Franja "planta del venue" del contenedor del mapa (ver docs/guia-diseno).
+   Solo lo que Tailwind no puede expresar limpio: el degradé y la grilla de
+   fondo apilados en un mismo elemento. */
+.band {
+  background:
+    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255, 255, 255, 0.03) 40px),
+    linear-gradient(135deg, #4a1027, var(--brand-surface-2));
+}
