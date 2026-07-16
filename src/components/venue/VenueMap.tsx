@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils/cn';
+import { LoungeIcon, LOUNGE_PATH, iconSizeForCapacity } from './LoungeIcon';
 import styles from './VenueMap.module.css';
 
 // Componente genérico del mapa del boliche. Es data-driven: recibe el croquis
@@ -26,8 +27,6 @@ export interface VenueMapProps {
   onSelectTable?: (tableId: string) => void;
 }
 
-const LOUNGE_PATH = 'M4,4 L44,4 L44,44 L33,44 L33,18 L15,18 L15,44 L4,44 Z';
-
 const STATUS_LABEL: Record<VenueMapTable['status'], string> = {
   free: 'Libre',
   pending: 'En hold',
@@ -39,12 +38,6 @@ const STATUS_FILL: Record<VenueMapTable['status'], string> = {
   pending: 'fill-brand-amber',
   confirmed: 'fill-brand-line',
 };
-
-// Un lounge de 8 personas se lee mejor más grande que una mesa de 4; escala
-// con la capacidad real en vez de asumir qué sector es.
-function iconSizeForCapacity(capacity: number) {
-  return capacity >= 6 ? 52 : 44;
-}
 
 // Agrupa preservando el orden en que aparece cada sector por primera vez —
 // no se asume ningún orden ni cantidad de sectores fijo.
@@ -168,30 +161,16 @@ function LoungeHotspot({
         selected && 'scale-110',
       )}
     >
-      <svg viewBox="0 0 48 48" width={size} height={size} className="overflow-visible">
-        <path d={LOUNGE_PATH} fill="rgba(0,0,0,0.4)" transform="translate(1,2)" />
-        <path
-          d={LOUNGE_PATH}
-          className={cn(
-            selected
-              ? 'fill-venue-primary drop-shadow-[0_0_14px_var(--venue-primary)]'
-              : STATUS_FILL[table.status],
-          )}
-        />
-        <rect x="7" y="7" width="34" height="6" rx="2" fill="rgba(255,255,255,0.12)" />
-        <text
-          x="24"
-          y="36"
-          textAnchor="middle"
-          dominantBaseline="middle"
-          className={cn(
-            'select-none font-mono text-[9px] font-medium',
-            table.status === 'confirmed' ? 'fill-brand-muted' : 'fill-white',
-          )}
-        >
-          {table.label}
-        </text>
-      </svg>
+      <LoungeIcon
+        size={size}
+        label={table.label}
+        fillClassName={
+          selected
+            ? 'fill-venue-primary drop-shadow-[0_0_14px_var(--venue-primary)]'
+            : STATUS_FILL[table.status]
+        }
+        labelClassName={table.status === 'confirmed' ? 'fill-brand-muted' : 'fill-white'}
+      />
     </button>
   );
 }

@@ -14,6 +14,8 @@ import {
   updateTablePositionAction,
   deleteTableAction,
 } from '@/server/actions/table.action';
+import { cn } from '@/lib/utils/cn';
+import { LoungeIcon, iconSizeForCapacity } from '@/components/venue/LoungeIcon';
 import type { AdminSector, AdminTable } from './types';
 
 const DEFAULT_CAPACITY = 4;
@@ -202,17 +204,20 @@ export function TableMapEditor({
                 onPointerDown={(event) => onHotspotPointerDown(event, table.id)}
                 onPointerMove={onHotspotPointerMove}
                 onPointerUp={(event) => onHotspotPointerUp(event, table.id)}
-                style={{
-                  left: `${table.posX}%`,
-                  top: `${table.posY}%`,
-                  backgroundColor: sectorColor(table.sectorId),
-                }}
-                className={`absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none items-center justify-center rounded-full border-2 text-[10px] font-bold text-brand-ink active:cursor-grabbing ${
-                  isSelected ? 'border-white' : 'border-brand-ink/40'
-                } ${table.isActive ? '' : 'opacity-40'}`}
+                style={{ left: `${table.posX}%`, top: `${table.posY}%` }}
+                className={cn(
+                  'absolute -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none transition-transform active:cursor-grabbing',
+                  isSelected && 'scale-110 drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]',
+                  !table.isActive && 'opacity-40',
+                )}
                 title={table.label}
               >
-                {table.label}
+                <LoungeIcon
+                  size={iconSizeForCapacity(table.capacity)}
+                  label={table.label}
+                  fillColor={sectorColor(table.sectorId)}
+                  labelClassName="fill-brand-ink"
+                />
               </button>
             );
           })}
